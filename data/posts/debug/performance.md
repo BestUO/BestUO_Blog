@@ -201,6 +201,10 @@ Cache-misses: cache 失效的次数。
 ### 分析锁竞争
 1. `perf lock record -p pid -- sleep 10`
 2. `perf lock report -i perf.data`
+### 分析上下文切换频率
+1. `perf stat -e context-switches -p pid`  # 查看指定进程的上下文切换次数
+### 分析谁在做上下文切换
+1. `perf record -e sched:sched_switch -g -p pid -- sleep 10`
 ### 记录perf结果并显示
 1. `perf record -g -e cpu-clock ./a`
 2. `perf record -a -e cycles -o cycle.perf -g -p pid sleep 10 	`
@@ -233,13 +237,13 @@ Cache-misses: cache 失效的次数。
 4. mkdir build && cd build
 5. ../configure --prefix=${PWD}/../install CXXFLAGS="-O3" CFLAGS="-O3"
 6. make -j4 && make install
+7. sudo apt install golang-go
+8. export GOPROXY=https://goproxy.cn,direct
+9. go install github.com/google/pprof@latest
 
 ### 检查内存泄漏
 ```
 LD_PRELOAD=/path/to/libtcmalloc.so HEAPPROFILE=/tmp/leak_test HEAP_PROFILE_TIME_INTERVAL=5 ./your_progress
-
-export GOPROXY=https://goproxy.cn,direct
-go install github.com/google/pprof@latest
 export PATH=$PATH:$(go env GOPATH)/bin
 pprof --base=/tmp/leak_test.0002.heap \
   --text \
@@ -250,7 +254,18 @@ pprof --text ./your_progress /tmp/leak_test.0001.heap
 pprof --text ./your_progress /tmp/leak_test.0005.heap
 ```
 
-### 编译选项
+### 检查性能瓶颈
+```
+LD_PRELOAD=/path/to/libprofiler.so CPUPROFILE=your_progress.prof CPUPROFILESIGNAL=12 ./your_progress
+kill -12 <pid>
+or
+LD_PRELOAD=/path/to/libprofiler.so CPUPROFILE=your_progress.prof ./your_progress
+export PATH=$PATH:$(go env GOPATH)/bin
+pprof --text your_progress your_progress.prof
+pprof --pdf your_progress your_progress.prof > your_progress.pdf
+```
+
+### 编译进程序后开启
 直接使用静态库，防止代码层未引用，gcc不链这个动态库。
 ```
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -258,17 +273,17 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 ```
 
-### 内存分析
+#### 内存分析
 1. `HEAPPROFILE=server.mem ./server`
 2. `google-pprof --pdf ./server server.mem.0001.heap > heap.pdf`
 
-### 性能分析
+#### 性能分析
 1. `CPUPROFILE=server.prof ./server`
 2. `google-pprof --pdf ./server server.prof > perf.pdf`
 3. `google-pprof --text --alloc_space ../install/iot/lib/iot/iot iot.mem.0507.heap` // 历史内存分配情况
 4. `google-pprof --text --inuse_space ../install/iot/lib/iot/iot iot.mem.0507.heap` // 当前内存使用情况
 
-### 内存泄漏
+#### 内存泄漏
 1. `HEAPCHECK=normal ./server`
 
 ## Asan
