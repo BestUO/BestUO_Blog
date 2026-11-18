@@ -31,10 +31,10 @@ function displayCategories() {
         console.error('Category list element not found');
         return;
     }
-    
+
     const categories = getCategories();
     let html = '';
-    
+
     // Group posts by category
     const postsByCategory = {};
     posts.forEach(post => {
@@ -45,7 +45,7 @@ function displayCategories() {
             postsByCategory[post.category].push(post);
         }
     });
-    
+
     // Create "All Posts" section
     html += `
         <li class="category-section">
@@ -56,7 +56,7 @@ function displayCategories() {
             </div>
         </li>
     `;
-    
+
     // Add individual categories with their posts (collapsed by default)
     categories.forEach((category, index) => {
         const categoryPosts = postsByCategory[category] || [];
@@ -72,7 +72,7 @@ function displayCategories() {
                 </div>
                 <ul class="post-list" id="${postListId}">
         `;
-        
+
         // Add posts under this category
         categoryPosts.forEach(post => {
             html += `
@@ -83,15 +83,15 @@ function displayCategories() {
                 </li>
             `;
         });
-        
+
         html += `
                 </ul>
             </li>
         `;
     });
-    
+
     categoryList.innerHTML = html;
-    
+
     // Use event delegation for better performance - attach only once
     if (!categoryListenerAttached) {
         // Handle click events
@@ -103,7 +103,7 @@ function displayCategories() {
                 toggleCategory(categoryHeader);
                 return;
             }
-            
+
             // Handle category link click (All Posts)
             const categoryLink = e.target.closest('.category-link');
             if (categoryLink) {
@@ -112,7 +112,7 @@ function displayCategories() {
                 filterByCategory(category);
                 return;
             }
-            
+
             // Handle post link click
             const postLink = e.target.closest('.post-link');
             if (postLink) {
@@ -122,7 +122,7 @@ function displayCategories() {
                 return;
             }
         });
-        
+
         // Handle keyboard events for accessibility
         categoryList.addEventListener('keydown', (e) => {
             const categoryHeader = e.target.closest('.category-header');
@@ -134,7 +134,7 @@ function displayCategories() {
                 }
             }
         });
-        
+
         categoryListenerAttached = true;
     }
 }
@@ -143,10 +143,10 @@ function displayCategories() {
 function toggleCategory(categoryHeader) {
     const categorySection = categoryHeader.closest('.category-section');
     const isCollapsed = categorySection.classList.contains('collapsed');
-    
+
     // Toggle collapsed class
     categorySection.classList.toggle('collapsed');
-    
+
     // Update aria-expanded attribute for accessibility
     categoryHeader.setAttribute('aria-expanded', isCollapsed ? 'true' : 'false');
 }
@@ -154,7 +154,7 @@ function toggleCategory(categoryHeader) {
 // Filter posts by category
 function filterByCategory(category) {
     currentCategory = category;
-    
+
     // Update active state for category links
     document.querySelectorAll('.category-link').forEach(link => {
         link.classList.remove('active');
@@ -162,19 +162,19 @@ function filterByCategory(category) {
             link.classList.add('active');
         }
     });
-    
+
     displayPosts();
 }
 
 // Display posts in grid
 function displayPosts() {
     const postsGrid = document.getElementById('postsGrid');
-    
+
     // Filter posts by category
-    const filteredPosts = currentCategory === 'All' 
-        ? posts 
+    const filteredPosts = currentCategory === 'All'
+        ? posts
         : posts.filter(post => post.category === currentCategory);
-    
+
     if (filteredPosts.length === 0) {
         postsGrid.innerHTML = '<p class="loading">No posts available in this category.</p>';
         return;
@@ -194,7 +194,7 @@ function displayPosts() {
             </div>
         </article>
     `).join('');
-    
+
     // Add click event listeners to post cards
     document.querySelectorAll('.post-card').forEach(card => {
         card.addEventListener('click', () => {
@@ -217,12 +217,12 @@ function sanitizeUrl(url) {
     if (!url || typeof url !== 'string') {
         return '';
     }
-    
+
     // Check if URL starts with allowed protocols
     if (!url.match(/^https?:\/\//i)) {
         return '';
     }
-    
+
     // Escape special characters that could break out of CSS url() context
     // Replace single quotes, backslashes, and newlines
     return url.replace(/['\\\n\r]/g, (match) => {
